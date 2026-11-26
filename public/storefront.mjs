@@ -1,5 +1,5 @@
 import { parts, trials, vehicleKinds, policyNames, library, supportKinds, inquiryKinds } from './copy.mjs';
-import { e, image, icon, iconButton, link, button, field, select, textarea, form, htmlText } from './ui.mjs';
+import { e, image, icon, iconButton, link, button, field, select, textarea, form, htmlText } from './ui.mjs?v=ark-3d';
 
 export function storefront(ctx) {
   const { l,t,idx,money,dim,outer,status,state,content } = ctx;
@@ -120,6 +120,7 @@ export function storefront(ctx) {
     ];
     return '<section class="wrap content-section"><nav class="breadcrumbs" aria-label="'+e(t('Đường dẫn','Breadcrumb'))+'"><a href="/">'+e(l('home'))+'</a><span>/</span><a href="/products">'+e(l('products'))+'</a><span>/</span><span>'+e(item.title)+'</span></nav>'+
       '<div class="detail-grid"><div><div class="detail-photo">'+(images.length?image(images[i],item.title,'width="656" height="496"')+iconButton('expand',t('Phóng to ảnh','Enlarge image'),'zoom'):imagePending())+'</div>'+
+      (item.line==='floodguard'?'<div class="product-visual-actions"><button type="button" class="btn outline" data-action="model">'+icon('cube')+e(t('Xem mô hình 3D','View 3D model'))+'</button></div>':'')+
       (images.length>1?'<div class="thumbnails">'+images.map((src,n)=>'<button type="button" aria-label="'+e(t('Ảnh ','Image ')+(n+1))+'" data-action="photo" data-index="'+n+'" aria-pressed="'+(i===n)+'">'+image(src,'')+'</button>').join('')+'</div>':'')+'</div>'+
       '<div class="detail-copy"><p class="eyebrow">'+e(item.line==='floodguard'?l('floodguard'):l('daily'))+'</p><h1>'+e(item.title)+'</h1><span class="pill">'+e(status(item))+'</span><p class="detail-price">'+e(item.price?money(item.price):l('pending'))+'</p><p class="lede">'+e(description)+'</p>'+
       '<p class="variant-label">'+e(t('Phiên bản','Variant'))+'</p><div class="variants">'+[item,...peers].map(x=>'<a href="'+productPath(x.sku)+'"'+(x.sku===item.sku?' aria-current="page"':'')+'>'+e(x.version)+'</a>').join('')+'</div>'+

@@ -10,7 +10,7 @@ const port = Number(process.env.PORT ?? 4173);
 const root = resolve(fileURLToPath(new URL(process.argv.includes('--dist')?'../dist/':'../public/',import.meta.url)));
 const types = {
   '.html':'text/html; charset=utf-8', '.mjs':'text/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg'
+  '.css':'text/css; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.glb':'model/gltf-binary', '.txt':'text/plain; charset=utf-8'
 };
 
 const server = createServer(async (req,res)=>{

@@ -394,3 +394,24 @@ code {overflow-wrap:anywhere;word-break:break-word}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.product-visual-actions {display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.72rem}
+.product-visual-actions svg {width:19px;height:19px}
+#overlay.overlay-model {width:min(calc(100% - 1.4rem),1000px);max-height:calc(100dvh - 1.4rem)}
+.model-viewer {display:grid;gap:.72rem}
+.model-stage {position:relative;display:grid;place-items:center;height:clamp(17rem,55dvh,34rem);background:#e9eee8;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.model-stage canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.model-stage canvas:active {cursor:grabbing}
+.model-stage canvas:focus-visible {outline-offset:-4px}
+.model-stage [role=status] {position:absolute;z-index:1;max-width:min(90%,31rem);padding:.9rem 1.1rem;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--forest);text-align:center}
+.model-bar {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.55rem}
+.model-presets {display:flex;flex-wrap:wrap;gap:.38rem}
+.model-presets button {min-height:39px;padding:.48rem .68rem;font-size:.82rem}
+.model-bar>a {min-height:39px;font-size:.87rem}
+.model-note {font-size:.85rem;color:var(--muted);margin:0}
+@media(max-width:600px) {
+  #overlay.overlay-model {padding:.85rem}
+  #overlay.overlay-model .dialog-head {margin-bottom:.63rem}
+  #overlay.overlay-model h2 {font-size:1.2rem}
+  .model-stage {height:clamp(16rem,44dvh,24rem)}
+}
