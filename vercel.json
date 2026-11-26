@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/:page(products|floodguard|daily-kit|size-finder|how-it-works|about|knowledge|partners|support|policies|compare|wishlist|cart|checkout|account|reset|admin)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/:sku",
+      "destination": "/index.html"
+    }
+  ]
+}
