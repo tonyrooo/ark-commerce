@@ -131,23 +131,24 @@ async function openModel() {
   const views = [
     ['hero',t('Góc tổng thể','Overview')],['side',t('Bên hông','Side')],
     ['rear',t('Phía sau','Rear')],['top',t('Từ trên','Top')],
-    ['hardware',t('Cận cảnh khóa đai','Buckle close-up')]
+    ['hardware',t('Cận cảnh điểm neo','Anchor close-up')]
   ];
-  showOverlay('ARK FLOODGUARD · 3D',
+  showOverlay('ARK FLOODGUARD V2 · 3D',
     '<div class="model-viewer"><div class="model-stage" data-state="loading"><p role="status">'+e(loading)+'</p></div>'+
     '<div class="model-bar"><div class="model-presets" role="group" aria-label="'+e(t('Góc nhìn mô hình','Model views'))+'">'+
     views.map(([id,label])=>'<button type="button" class="btn outline" data-model-view="'+id+'" aria-pressed="false" disabled>'+e(label)+'</button>').join('')+
-    '</div><a class="btn text" href="/models/floodguard.glb" download="ARK-FLOODGUARD.glb">'+e(t('Tải tệp .glb','Download .glb'))+'</a></div>'+
-    '<p class="model-note">'+e(t('Kéo để xoay, dùng con lăn hoặc chụm hai ngón để thu phóng. Tỷ lệ và các góc khuất được tái dựng để minh họa.','Drag to rotate. Scroll or pinch to zoom. Proportions and hidden sides are illustrative reconstructions.'))+'</p></div>','model');
+    '<button type="button" class="btn outline" data-model-animation aria-pressed="false" disabled hidden>'+e(t('Xem tách lớp','Play exploded view'))+'</button>'+
+    '</div><a class="btn text" href="/models/floodguard-v2.glb" download="ARK_FLOODGUARD-v2-web.glb">'+e(t('Tải tệp .glb','Download .glb'))+'</a></div>'+
+    '<p class="model-note">'+e(t('Kéo để xoay, dùng con lăn hoặc chụm hai ngón để thu phóng.','Drag to rotate. Scroll or pinch to zoom.'))+'</p></div>','model');
   const panel=overlay.querySelector('.model-viewer');
   const error=t('Trình xem 3D không tải được. Bạn có thể tải tệp .glb bên dưới.','The 3D viewer could not load. You can download the .glb below.');
   let dispose;
   overlay.addEventListener('close',()=>dispose?.(),{once:true});
   try {
-    const { mountFloodguardViewer }=await import('./floodguard-viewer.mjs?v=2');
+    const { mountFloodguardViewer }=await import('./floodguard-viewer.mjs?v=3');
     if (overlay.open && panel.isConnected) {
       dispose=mountFloodguardViewer(panel,{
-        error,canvas:t('Mô hình FLOODGUARD. Dùng các phím mũi tên để xoay và phím cộng hoặc trừ để thu phóng.','FLOODGUARD model. Use the arrow keys to rotate or plus and minus to zoom.')
+        error,play:t('Xem tách lớp','Play exploded view'),stop:t('Về lắp ráp','Return to assembled view'),canvas:t('Mô hình FLOODGUARD. Dùng các phím mũi tên để xoay và phím cộng hoặc trừ để thu phóng.','FLOODGUARD model. Use the arrow keys to rotate or plus and minus to zoom.')
       });
     }
   } catch {

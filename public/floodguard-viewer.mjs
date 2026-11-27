@@ -1,17 +1,17 @@
 import {
-  ACESFilmicToneMapping, Box3, CanvasTexture, Color, DirectionalLight, HemisphereLight,
-  Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Spherical, Vector3, WebGLRenderer
+  ACESFilmicToneMapping, AnimationMixer, Box3, CanvasTexture, Color, DirectionalLight, HemisphereLight,
+  LoopOnce, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Spherical, Vector3, WebGLRenderer
 } from './vendor/three/three.module.min.mjs';
 import { GLTFLoader } from './vendor/three/GLTFLoader.mjs';
 import { OrbitControls } from './vendor/three/OrbitControls.mjs';
 
-const modelUrl = '/models/floodguard.glb?v=2';
+const modelUrl = '/models/floodguard-v2.glb';
 const views = {
   hero:{direction:[-1.02,.415,1.65]},
   side:{direction:[.02,.18,1]},
   rear:{direction:[1.21,.46,.97]},
   top:{direction:[-.35,1.54,.72]},
-  hardware:{direction:[.04,.26,1],target:[.29,.35,.52],distance:1.36}
+  hardware:{direction:[-.92,.31,1.22]}
 };
 
 function contactShadow() {
@@ -50,10 +50,25 @@ function releaseModel(group) {
   }
 }
 
+function getAnimationBounds(model,clip,rest) {
+  const mixer=new AnimationMixer(model);
+  const action=mixer.clipAction(clip);
+  const envelope=rest.clone();
+  action.play();
+  for (let step=1;step<24;step++) {
+    mixer.setTime(clip.duration*step/24);
+    envelope.union(new Box3().setFromObject(model));
+  }
+  action.stop();
+  mixer.uncacheRoot(model);
+  return envelope;
+}
+
 export function mountFloodguardViewer(panel,copy) {
   const stage=panel.querySelector('.model-stage');
   const status=stage.querySelector('[role=status]');
   const buttons=[...panel.querySelectorAll('[data-model-view]')];
+  const animationButton=panel.querySelector('[data-model-animation]');
   const canvas=document.createElement('canvas');
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label',copy.canvas);
@@ -93,34 +108,61 @@ export function mountFloodguardViewer(panel,copy) {
   let frame=0;
   let disposed=false;
   let model;
-  let center;
-  let size;
+  let assembledBounds;
+  let animatedBounds;
+  let anchorBounds;
+  let mixer;
+  let action;
+  let playing=false;
+  let lastFrame;
   let currentView='hero';
   function requestFrame() {
     if (disposed || frame) return;
-    frame=requestAnimationFrame(()=>{
+    frame=requestAnimationFrame(now=>{
       frame=0;
+      if (playing) {
+        const delta=lastFrame===undefined?0:Math.min((now-lastFrame)/1000,.1);
+        lastFrame=now;
+        mixer.update(delta);
+        if (playing) requestFrame();
+      }
       controls.update();
       renderer.render(scene,camera);
     });
   }
   controls.addEventListener('change',requestFrame);
-  function fit() {
+  function fit(size,closeup) {
     const vertical=Math.tan(camera.fov*Math.PI/360);
     const horizontal=vertical*camera.aspect;
-    return Math.max(size.y/(vertical*1.30),size.x/(horizontal*1.52),4.13);
+    const span=Math.hypot(size.x,size.z);
+    return Math.max(size.y/(vertical*1.24),span/(horizontal*1.51),span*(closeup?1.45:1.60));
   }
   function selectPreset(name) {
     const preset=views[name];
-    if (!preset || !center) return;
+    if (!preset || !assembledBounds) return;
+    const closeup=name==='hardware' && !playing && anchorBounds;
+    const bounds=closeup?anchorBounds:playing?animatedBounds:assembledBounds;
+    const size=bounds.getSize(new Vector3());
+    const target=bounds.getCenter(new Vector3());
+    if (!closeup) target.y-=.04;
+    const distance=fit(size,closeup)*(name==='top'?1.08:1);
     currentView=name;
-    const target=preset.target ? new Vector3(...preset.target) : center;
-    const distance=preset.distance || fit()*(name==='top'?1.04:1);
     controls.target.copy(target);
     camera.position.copy(new Vector3(...preset.direction).normalize().multiplyScalar(distance).add(target));
     controls.update();
     buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.modelView===name)));
     requestFrame();
+  }
+  function setPlaying(active) {
+    if (!action || playing===active) return;
+    playing=active;
+    lastFrame=undefined;
+    if (active) action.reset().play();
+    else action.stop();
+    animationButton.textContent=active?copy.stop:copy.play;
+    animationButton.setAttribute('aria-pressed',String(active));
+    buttons.find(button=>button.dataset.modelView==='hardware').disabled=active || !anchorBounds;
+    selectPreset('hero');
   }
   function resize() {
     const {clientWidth:width,clientHeight:height}=stage;
@@ -134,6 +176,7 @@ export function mountFloodguardViewer(panel,copy) {
   const select=event=>{
     const key=event.target.closest('[data-model-view]')?.dataset.modelView;
     if (key) selectPreset(key);
+    if (event.target.closest('[data-model-animation]')) setPlaying(!playing);
   };
   panel.addEventListener('click',select);
   const activateOrbit=()=>{
@@ -173,13 +216,25 @@ export function mountFloodguardViewer(panel,copy) {
       return;
     }
     model=gltf.scene;
-    const box=new Box3().setFromObject(model);
-    center=box.getCenter(new Vector3());
-    center.y-=.055;
-    size=box.getSize(new Vector3());
-    shadow.position.y=box.min.y-.008;
+    assembledBounds=new Box3().setFromObject(model);
+    const anchor=model.getObjectByName('Anchor_Front_Left');
+    if (anchor) {
+      const bounds=new Box3().setFromObject(anchor);
+      if (!bounds.isEmpty()) anchorBounds=bounds;
+    }
+    const clip=gltf.animations.find(entry=>/^Explode and Reassemble/.test(entry.name));
+    if (clip) {
+      animatedBounds=getAnimationBounds(model,clip,assembledBounds);
+      mixer=new AnimationMixer(model);
+      action=mixer.clipAction(clip).setLoop(LoopOnce,1);
+      action.clampWhenFinished=true;
+      mixer.addEventListener('finished',()=>setPlaying(false));
+      animationButton.disabled=false;
+      animationButton.hidden=false;
+    }
+    shadow.position.y=assembledBounds.min.y-.008;
     scene.add(model);
-    buttons.forEach(button=>button.disabled=false);
+    buttons.forEach(button=>button.disabled=button.dataset.modelView==='hardware' && !anchorBounds);
     status.hidden=true;
     stage.dataset.state='ready';
     resize();
@@ -196,7 +251,11 @@ export function mountFloodguardViewer(panel,copy) {
     panel.removeEventListener('click',select);
     canvas.removeEventListener('keydown',handleKey);
     controls.dispose();
-    if (model) releaseModel(model);
+    mixer?.stopAllAction();
+    if (model) {
+      mixer?.uncacheRoot(model);
+      releaseModel(model);
+    }
     releaseModel(shadow);
     renderer.dispose();
   };

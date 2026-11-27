@@ -18,9 +18,9 @@ node scripts/preview.mjs
 
 ## Mô hình 3D FLOODGUARD
 
-Mở một phiên bản **FLOODGUARD** rồi bấm **Xem mô hình 3D** dưới ảnh. Trình xem có các góc tổng thể, bên hông, phía sau, từ trên và cận cảnh khóa đai. Tải tệp độc lập tại `public/models/floodguard.glb`. Tệp dùng chung cho các phiên bản FLOODGUARD để minh họa ngoại hình theo ảnh tham chiếu.
+Mở một phiên bản **FLOODGUARD** rồi bấm **Xem mô hình 3D** dưới ảnh. Trình xem dùng mô hình FLOODGUARD v2 cho các phiên bản sản phẩm. Nút **Xem tách lớp** phát chuyển động tách và lắp lại có sẵn trong tệp.
 
-Khi sửa hình học hoặc vật liệu trong mã nguồn, tạo lại tệp bằng `node scripts/build-floodguard-model.mjs` rồi build website. Trình xem dùng Three.js r186, được đóng gói cục bộ cùng giấy phép tại `public/vendor/three/LICENSE.txt`.
+Tệp web đã tối ưu nằm ở `public/models/floodguard-v2.glb`. Trình xem dùng Three.js r186, được đóng gói cục bộ cùng giấy phép tại `public/vendor/three/LICENSE.txt`.
 
 ## Build và kiểm thử
 
