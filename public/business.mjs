@@ -1,8 +1,10 @@
-import { e, icon, link, button, field, textarea, select, form, htmlText, image } from './ui.mjs';
+import { e, icon, link, button, field, textarea, select, form, htmlText, image } from './ui.mjs?v=care-1';
+import { policyAdmin } from './policy-admin.mjs';
 
 export function business(ctx, view) {
   const { l,t,money,state,ticketStatus,orderStatus,paymentStatus } = ctx;
   const { heading,empty,productMedia } = view;
+  const renderPolicyAdmin = policyAdmin(ctx);
   const f = (name,label,options={}) => field(name,label,options);
   const name = (value) => f('name',l('name'),{value,min:2,max:90,autocomplete:'name'});
   const email = (value) => f('email',l('email'),{value,type:'email',max:254,autocomplete:'email'});
@@ -23,11 +25,12 @@ export function business(ctx, view) {
         '<div class="quantity">'+button('−','qty-down','outline',data+' aria-label="'+e(t('Giảm số lượng','Decrease quantity'))+'"')+'<span aria-label="'+e(t('Số lượng','Quantity'))+'">'+item.quantity+'</span>'+button('+','qty-up','outline',data+' aria-label="'+e(t('Tăng số lượng','Increase quantity'))+'"')+button(l('remove'),'cart-remove','text',data)+'</div></div></article>';
     }).join('') || '';
   }
-  function totals() {
+  function totals(checkout = false) {
     const q = state.quote;
     return '<dl class="definition totals">'+summarizer(t('Tạm tính','Subtotal'),money(q.subtotal))+
       summarizer(t('Giao hàng dự kiến','Estimated delivery fee'),state.checkout?money(q.shipping):l('noData'))+
-      summarizer(t('Giảm giá','Discount'),money(q.discount))+summarizer(t('Tổng thanh toán','Total'),money(q.total))+'</dl>';
+      summarizer(t('Giảm giá','Discount'),money(q.discount))+
+      (checkout?summarizer(t('Thuế','Tax'),t('Không tính trong demo','Not calculated in demo')):'')+summarizer(t('Tổng thanh toán','Total'),money(q.total))+'</dl>';
   }
   function cart() {
     const q = state.quote;
@@ -43,14 +46,35 @@ export function business(ctx, view) {
     const user = state.user;
     if (!user) return heading('ARK',l('checkout'))+'<section class="wrap content-section">'+empty(t('Dùng tài khoản mẫu','Use a demo account'),t('Mở tài khoản khách hàng mẫu để thử tạo đơn.','Open the sample customer account to create a demo order.'),link('/account?next=checkout',t('Tiếp tục với demo','Continue with demo')))+'</section>';
     const addresses = state.pageData?.addresses || [];
+    const checkoutPolicies = [
+      ['/policies/warranty',t('Bảo hành','Warranty')],['/policies/returns',t('Đổi trả và hoàn tiền','Returns and refunds')],
+      ['/policies/shipping',t('Vận chuyển','Shipping')],['/policies/privacy',t('Bảo mật','Privacy')],
+      ['/policies/terms',t('Điều khoản mua hàng','Purchase terms')]
+    ];
+    const checklist = '<div class="checkout-policy"><h3>'+e(t('Chính sách mua hàng','Purchase policies'))+'</h3><ul>'+
+      checkoutPolicies.map(([path,label])=>'<li><a href="'+path+'">'+e(label)+'</a></li>').join('')+
+      '</ul><label class="check"><input type="checkbox" name="purchaseTerms" required><span>'+
+      e(t('Tôi đã đọc điều khoản mua hàng và xác nhận tạo đơn mẫu.','I have read the purchase terms and wish to create a demo order.'))+'</span></label></div>';
     const checkoutForm = form('order','<div class="form-grid">'+name(state.delivery.name ?? user.name)+phone(state.delivery.phone ?? user.phone)+'</div>'+
       email(state.delivery.email ?? user.email)+(addresses.length?select('savedAddress',t('Địa chỉ đã lưu','Saved address'),[['',t('Nhập địa chỉ','Enter an address')],...addresses.map(row=>[row.id,row.label])]):'')+
-      addr(state.delivery.address ?? addresses[0]?.address ?? t('Địa chỉ minh họa, Đà Nẵng','Sample address, Da Nang'))+select('shipping',t('Vận chuyển','Shipping'),[['danang',t('Giao nội thành Đà Nẵng','Local delivery in Da Nang')]])+
+      addr(state.delivery.address ?? addresses[0]?.address ?? t('Địa chỉ minh họa, Đà Nẵng','Sample address, Da Nang'))+select('shipping',t('Vận chuyển','Shipping'),[['danang',t('Giao nội thành Đà Nẵng (mô phỏng)','Local delivery in Da Nang (simulated)')]])+
       select('payment',t('Phương thức thanh toán','Payment method'),[['cod',t('COD mô phỏng','Simulated COD')]])+
-      '<p class="muted">'+e(t('Bạn có thể dùng thông tin mẫu đã điền sẵn.','You can use the pre-filled sample details.'))+'</p>',t('Tạo đơn hàng mẫu','Create demo order'));
-    return heading('ARK DEMO',l('checkout'),t('Chỉ mô phỏng thanh toán. Đơn mẫu được lưu trong tab này.','Simulated checkout. Demo orders are stored in this tab.'))+'<section class="wrap content-section two-col"><div class="surface"><h2>'+e(t('Thông tin giao hàng','Delivery details'))+'</h2>'+checkoutForm+'</div><aside class="surface"><h2>'+e(t('Kiểm tra đơn hàng','Review order'))+'</h2><ul class="summary-items">'+q.items.map(item=>'<li>'+e(item.title)+' × '+item.quantity+'</li>').join('')+'</ul>'+
-      form('coupon',f('coupon',t('Mã giảm giá','Discount code'),{required:false,max:40,value:state.coupon}),t('Áp dụng','Apply'))+'<p class="muted">'+e(t('Mã dùng thử','Sample code'))+' <code>ARKDEMO</code></p>'+
-      (q.couponInvalid?'<p class="form-error">'+e(t('Mã giảm giá không khả dụng.','This discount code is unavailable.'))+'</p>':'')+totals()+'</aside></section>';
+      '<p class="muted">'+e(t('Dùng thông tin mẫu để thử đặt hàng. Demo không thu tiền và không phát hành hóa đơn.','Use sample details to try checkout. The demo does not collect money or issue invoices.'))+'</p>'+
+      checklist,t('Tạo đơn hàng mẫu','Create demo order'));
+    const itemList = q.items.map(item=>{
+      const product = state.products.find(row=>row.sku===item.sku);
+      return '<li><div><strong>'+e(item.title)+'</strong><span>'+e(t('Phiên bản ', 'Variant ')+(product?.version || item.sku))+' · '+e(money(item.price))+
+        ' × '+item.quantity+'</span></div><strong>'+e(money(item.price*item.quantity))+'</strong></li>';
+    }).join('');
+    return heading('ARK DEMO',l('checkout'),t('Đơn mẫu được lưu trong tab này.','Demo orders are stored in this tab.'))+
+      '<section class="wrap content-section checkout-layout"><aside class="surface checkout-review"><div class="checkout-review-head"><h2>'+
+      e(t('Kiểm tra đơn hàng','Review order'))+'</h2>'+link('/cart',t('Sửa giỏ hàng','Edit cart'),'outline')+
+      '</div><ul class="checkout-items">'+itemList+'</ul>'+
+      form('coupon',f('coupon',t('Mã giảm giá','Discount code'),{required:false,max:40,value:state.coupon}),t('Áp dụng','Apply'))+
+      '<p class="muted">'+e(t('Mã dùng thử','Sample code'))+' <code>ARKDEMO</code></p>'+
+      (q.couponInvalid?'<p class="form-error">'+e(t('Mã giảm giá không khả dụng.','This discount code is unavailable.'))+'</p>':'')+
+      totals(true)+'</aside><div class="surface"><h2>'+e(t('Thông tin giao hàng','Delivery details'))+'</h2>'+
+      checkoutForm+'</div></section>';
   }
   function demoAccess(admin = false) {
     const title = admin?t('Quản trị mẫu','Sample admin'):t('Tài khoản khách hàng mẫu','Sample customer account');
@@ -85,7 +109,7 @@ export function business(ctx, view) {
       ((data.addresses || []).map(row=>'<div class="saved-address"><strong>'+e(row.label)+'</strong><p>'+e(row.address)+'</p>'+button(l('remove'),'address-remove','text','data-key="'+e(row.id)+'"')+'</div>').join('')||'<p>'+e(l('noData'))+'</p>')+'</div><div class="surface"><h2>'+e(t('Thêm địa chỉ','Add an address'))+'</h2>'+
       form('address',f('label',t('Tên gợi nhớ','Label'),{min:1,max:45})+addr(),l('save'))+'</div></div>';
     else if (tab==='tickets') body = '<div class="surface"><h2>'+e(t('Yêu cầu của bạn','Your requests'))+'</h2>'+table([t('Yêu cầu','Request'),l('status'),t('Phản hồi','Reply')],
-      (data.tickets||[]).map(x=>[e(x.subject),pill(ticketStatus(x.status)),htmlText(x.reply)]))+link('/support',t('Tạo yêu cầu mới','Create a request'),'outline')+'</div>';
+      (data.tickets||[]).map(x=>[e(x.subject),pill(ticketStatus(x.status)),htmlText(x.reply)]))+link('/support',t('Mở biểu mẫu hỗ trợ','Open support form'),'outline')+'</div>';
     else body = data.order?orderDetail(data.order)+'<div class="inline-cta admin-sub">'+link('/account',t('Tất cả đơn hàng','All orders'),'outline')+link('/support?order='+data.order.id,t('Hỗ trợ về đơn này','Get order support'),'outline')+'</div>':
       '<div class="surface"><h2>'+e(t('Lịch sử đơn hàng','Order history'))+'</h2>'+((data.orders||[]).length?table([t('Đơn hàng','Order'),l('status'),t('Thanh toán','Payment'),t('Tổng','Total')],
         data.orders.map(x=>['<a href="/account?order='+e(x.id)+'">'+e(x.id.slice(0,8))+'</a><br>'+e(date(x.created_at)),pill(orderStatus(x.status)),e(paymentStatus(x.payment)),e(money(x.total))])):'<p>'+e(t('Bạn chưa có đơn hàng.','You have no orders yet.'))+'</p>')+'</div>';
@@ -101,7 +125,7 @@ export function business(ctx, view) {
     const key = q.get('id');
     const tabs = [
       ['overview',t('Tổng quan','Overview')],['products',l('products')],['inventory',t('Tồn kho','Inventory')],['orders',t('Đơn hàng','Orders')],
-      ['customers',t('Khách hàng','Customers')],['tickets',l('support')],['inquiries','B2B'],['content',t('Nội dung','Content')],['marketing','Marketing']
+      ['customers',t('Khách hàng','Customers')],['tickets',l('support')],['inquiries','B2B'],['content',t('Nội dung','Content')],['policies',t('Quản lý chính sách','Policy Management')],['marketing','Marketing']
     ];
     const data = state.pageData;
     let body;
@@ -111,6 +135,7 @@ export function business(ctx, view) {
     else if (tab==='customers') body = key?adminCustomer(data):adminCustomers(data || []);
     else if (tab==='tickets' || tab==='inquiries') body = adminMessages(data || [],tab);
     else if (tab==='content') body = adminContent(data || []);
+    else if (tab==='policies') body = renderPolicyAdmin(data || [],key,q);
     else if (tab==='marketing') body = adminMarketing(data);
     else body = adminOverview(data);
     return '<div class="admin-shell wrap content-section"><aside class="admin-menu">'+image('/assets/ark-logo.png','ARK · Lead Protection, Drive Growth','width="636" height="476" class="admin-logo"')+
@@ -187,7 +212,7 @@ export function business(ctx, view) {
       textarea(b2b?'notes':'reply',b2b?t('Ghi chú và báo giá','Notes and quotation'):t('Phản hồi','Reply'),{value:b2b?x.notes:x.reply,required:false,min:0,max:4000}),l('save'),'data-key="'+e(x.id)+'"')+'</details>').join('');
   }
   function adminContent(data) {
-    return '<div class="surface"><h2>'+e(t('Thêm hoặc cập nhật nội dung','Add or update content'))+'</h2><p class="muted">banner.title · policy.shipping · guide.installation · test.stability · article.prep.title · faq.stock.body</p>'+
+    return '<div class="surface"><h2>'+e(t('Thêm hoặc cập nhật nội dung','Add or update content'))+'</h2><p class="muted">banner.title · guide.installation · test.stability · article.prep.title · faq.stock.body</p>'+
       form('admin-content',f('key',t('Khóa nội dung','Content key'),{min:3,max:80})+textarea('vi','Tiếng Việt',{required:false,min:0,max:9000})+textarea('en','English',{required:false,min:0,max:9000}),l('save'))+
       table([t('Khóa','Key'),'VI','EN'],data.map(x=>[button(x.key,'edit-content','text','data-key="'+e(x.key)+'"'),e(x.vi.slice(0,100)),e(x.en.slice(0,100))]))+'</div>';
   }

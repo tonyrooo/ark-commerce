@@ -20,6 +20,13 @@ export const errors = {
   forbidden:['Tài khoản này chưa có quyền truy cập.','This account does not have access.'],
   'invalid-login':['Email hoặc mật khẩu chưa chính xác.','Email or password is incorrect.'],
   'registration-unavailable':['Không thể đăng ký với email này.','This email cannot be registered.'],
+  'terms-required':['Hãy xác nhận đã đọc điều khoản mua hàng.','Please confirm you have read the purchase terms.'],
+  'contact-invalid':['Nhập email hoặc số điện thoại hợp lệ.','Enter a valid email or phone number.'],
+  'photo-invalid':['Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.','Choose a JPG, PNG or WebP image up to 5 MB.'],
+  'lookup-missing':['Không tìm thấy hồ sơ mẫu. Kiểm tra lại mã và email.','No matching sample record. Check the reference and email.'],
+  'policy-stale':['Đã có phiên bản mới hơn. Tải lại trang để xem trước khi lưu.','A newer revision exists. Reload to review it before saving.'],
+  'policy-review-changed':['Hãy lưu nội dung đã đổi ở trạng thái Chờ duyệt trước khi mô phỏng ban hành.','Save the changed content in Review before simulating publication.'],
+  'policy-workflow':['Chuyển bản nháp sang Chờ duyệt. Để mô phỏng Ban hành, cần bản đã chờ duyệt, ngày hiệu lực và xác nhận riêng.','Move a draft to Review first. Simulated publishing requires a revision in Review, an effective date and explicit approval.'],
   'checkout-disabled':['ARK chưa mở nhận đơn hàng.','ARK is not accepting orders yet.'],
   'cart-changed':['Giá, mã giảm giá hoặc tồn kho đã thay đổi. Vui lòng xem lại giỏ hàng.','Price, coupon, or stock has changed. Review your cart.'],
   'low-stock':['Số lượng vượt quá tồn kho hiện tại.','Quantity exceeds current stock.'],
@@ -47,11 +54,6 @@ export const parts = [
 export const trials = [
   ['waterproofing','Độ kín nước','Waterproofing'], ['buoyancy','Lực nổi','Buoyancy'], ['stability','Độ ổn định','Stability'],
   ['anchoring','Khả năng neo','Anchoring'], ['durability','Độ bền vật liệu','Material durability'], ['installation','Thời gian lắp đặt','Installation time']
-];
-export const policyNames = [
-  ['privacy','Quyền riêng tư','Privacy'],['terms','Điều khoản sử dụng','Terms and conditions'],['shipping','Vận chuyển','Shipping'],
-  ['returns','Đổi trả','Returns'],['refund','Hoàn tiền','Refunds'],['warranty','Bảo hành','Warranty'],
-  ['safety','Thông tin an toàn','Product safety'],['payment','Thanh toán','Payment']
 ];
 export const supportKinds = [
   ['general','Liên hệ chung','General inquiry'],['installation','Hỗ trợ lắp đặt','Installation support'],

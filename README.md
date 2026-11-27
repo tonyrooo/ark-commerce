@@ -16,6 +16,12 @@ node scripts/preview.mjs
 - Vào [Quản trị demo](http://127.0.0.1:4173/admin) và chọn **Mở quản trị demo** để xem số liệu, giá, tồn kho và đơn hàng mẫu.
 - Mở một phiên trình duyệt mới để bắt đầu từ dữ liệu gốc. Có thể tải lại trang trong cùng tab để tiếp tục phiên thử.
 
+## Chính sách và hỗ trợ khách hàng
+
+- [Trung tâm chính sách](http://127.0.0.1:4173/policies) có chín trang Việt–Anh. Nội dung hiện là dự thảo cho đồ án Business Plan.
+- [Trung tâm hỗ trợ](http://127.0.0.1:4173/support) có dữ liệu điền sẵn để tra cứu đơn, bảo hành và yêu cầu mẫu. Biểu mẫu mới chỉ xem trước thông tin và ảnh đã chọn.
+- [Quản lý chính sách](http://127.0.0.1:4173/admin?tab=policies) lưu bản sửa và lịch sử trong phiên demo. Nội dung trang chính sách lấy từ `public/policy-data.mjs`.
+
 ## Mô hình 3D FLOODGUARD
 
 Mở một phiên bản **FLOODGUARD** rồi bấm **Xem mô hình 3D** dưới ảnh. Trình xem dùng mô hình FLOODGUARD v2 cho các phiên bản sản phẩm. Nút **Xem tách lớp** phát chuyển động tách và lắp lại có sẵn trong tệp.

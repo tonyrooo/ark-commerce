@@ -1,4 +1,5 @@
 import { initialDemo, shippingFee, vehicleSizes } from './mock-data.mjs';
+import { managePolicies } from './policy-workflow.mjs';
 
 const storageKey = 'ark:demo:v1';
 const timestamp = () => new Date().toISOString().slice(0,19).replace('T',' ');
@@ -109,6 +110,7 @@ export function createDemoApi(storage) {
     if (method==='GET') return action?need(own.find(order=>order.id===action)):own;
     const duplicate = own.find(order=>order.request_id===data.requestId);
     if (duplicate) return duplicate;
+    if (data.purchaseTerms!==true) reject('terms-required');
     const result = quote({items:demo.carts[demo.role],coupon:data.coupon});
     if (!result.allowed || result.couponInvalid || result.total!==data.expectedTotal) reject('cart-changed');
     const order = {
@@ -123,6 +125,15 @@ export function createDemoApi(storage) {
     demo.orders.unshift(order);
     demo.carts[demo.role]=[];
     return order;
+  }
+  function trackOrder(data) {
+    const id = data.id?.trim().toLowerCase();
+    const email = data.email?.trim().toLowerCase();
+    if (!email || !/^(?:[a-f0-9]{8}|[a-f0-9]{32})$/.test(id || '')) reject('lookup-missing');
+    const matches = demo.orders.filter(order=>order.id.startsWith(id) && order.email.toLowerCase()===email);
+    if (matches.length!==1) reject('lookup-missing');
+    const order = matches[0];
+    return {id:order.id,status:order.status,items:order.items,deliveredAt:order.delivered_at || null};
   }
   function adminOverview() {
     const paid = demo.orders.filter(order=>order.payment==='collected');
@@ -177,6 +188,7 @@ export function createDemoApi(storage) {
           order.payment='cancelled';
         }
         if (data.collected && data.status==='delivered') order.payment='collected';
+        if (data.status==='delivered' && order.status!=='delivered') order.delivered_at=new Date().toISOString();
         order.status=data.status;
         return order;
       }
@@ -196,6 +208,7 @@ export function createDemoApi(storage) {
         else record.notes=data.notes;
         return record;
       }
+      case 'policies': return managePolicies(demo,key,data,method);
       case 'content':
         if (write) {
           demo.content=demo.content.filter(row=>row.key!==data.key);
@@ -254,13 +267,17 @@ export function createDemoApi(storage) {
         return demo.wishlists[demo.role];
       }
       case 'cart': return cart(action,data,method);
-      case 'orders': return orders(action,data,method);
+      case 'orders': return action==='track' && !read ? trackOrder(data) : orders(action,data,method);
       case 'tickets':
         if (read) {
           const current = auth();
           return demo.tickets.filter(ticket=>ticket.user_id===current.id);
         }
-        if (action==='track') return need(demo.tickets.find(row=>row.id===data.id && row.email.toLowerCase()===data.email.trim().toLowerCase()));
+        if (action==='track') {
+          const record = demo.tickets.find(row=>row.id===data.id?.trim().toLowerCase() && row.email.toLowerCase()===data.email?.trim().toLowerCase());
+          if (!record) reject('lookup-missing');
+          return {subject:record.subject,status:record.status,reply:record.reply};
+        }
         return addMessage('tickets',data);
       case 'inquiries': return addMessage('inquiries',data);
       case 'admin': return admin(action,key,data,method);
@@ -275,7 +292,7 @@ export function createDemoApi(storage) {
   }
   return async (path,data,method=data===undefined?'GET':'POST')=>{
     const result = handle(path,data,method);
-    if (method!=='GET' && !['quote','size','tickets/track'].includes(path)) save();
+    if (method!=='GET' && !['quote','size','tickets/track','orders/track'].includes(path)) save();
     return structuredClone(result);
   };
 }

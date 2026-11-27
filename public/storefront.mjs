@@ -1,5 +1,10 @@
-import { parts, trials, vehicleKinds, policyNames, library, supportKinds, inquiryKinds } from './copy.mjs';
-import { e, image, icon, iconButton, link, button, field, select, textarea, form, htmlText } from './ui.mjs?v=ark-3d';
+import { parts, trials, vehicleKinds, library } from './copy.mjs';
+import { e, image, icon, iconButton, link, button, field, select, form, htmlText } from './ui.mjs?v=care-1';
+
+import { productSafety } from './customer-care.mjs';
+import { policies } from './policy-data.mjs';
+
+const summaryFor = id => policies.find(entry=>entry.id===id).summary;
 
 export function storefront(ctx) {
   const { l,t,idx,money,dim,outer,status,state,content } = ctx;
@@ -40,7 +45,7 @@ export function storefront(ctx) {
       (title?e(title):t('Bảo vệ xe.<br><em>Sẵn sàng trước<br> thời tiết.</em>','Protect your ride.<br><em>Prepare for<br> the weather.</em>'))+
       '</h1><p class="hero-description">'+e(content('banner.body') || t('Khám phá các giải pháp ARK đang phát triển cho xe máy và xe máy điện trước mưa, bùn đất và nguy cơ ngập nước.','Explore ARK’s proposed solutions for preparing motorcycles and electric motorbikes for rain, mud, and flooding-related risks.'))+'</p><div class="hero-actions">'+
       link('/floodguard',t('Khám phá FLOODGUARD','Explore FLOODGUARD'))+link('/daily-kit',t('Xem DAILY KIT','Discover DAILY KIT'),'outline')+'</div></div>'+
-      '<figure class="hero-visual">'+image(photo,t('Thiết kế ARK FLOODGUARD xanh dương và cam che xe máy đang đỗ','Blue and orange ARK FLOODGUARD design enclosing a parked motorcycle'),'fetchpriority="high" width="656" height="496"')+'<figcaption><div><small>ARK PRODUCT DESIGN</small><strong>FLOODGUARD</strong></div><span><i></i>'+e(l('development'))+'</span></figcaption></figure></div></section>'+
+      '<figure class="hero-visual">'+image(photo,t('Thiết kế ARK FLOODGUARD xanh dương và cam che xe máy đang đỗ','Blue and orange ARK FLOODGUARD design enclosing a parked motorcycle'),'fetchpriority="high" width="656" height="496"')+'<figcaption><div><small>'+e(t('ẢNH MINH HỌA THIẾT KẾ','CONCEPT DESIGN IMAGE'))+'</small><strong>FLOODGUARD</strong></div><span><i></i>'+e(l('development'))+'</span></figcaption></figure></div></section>'+
       '<section class="trust-strip"><div class="wrap trust-grid">'+iconLabel('shield',t('Dành cho xe máy','Built around two-wheelers'),t('Xe máy và xe máy điện','Motorcycles and electric motorbikes'))+
       iconLabel('location',t('Tập trung tại Đà Nẵng','Focused on Da Nang'),t('Thị trường giai đoạn 2027–2031','Market focus for 2027–2031'))+
       iconLabel('ruler',t('Tìm kích cỡ theo xe','Find your size'),t('Đối chiếu số đo mẫu','Compare sample measurements'))+'</div></section>'+
@@ -111,16 +116,22 @@ export function storefront(ctx) {
     const specs = idx() ? item.specs_en : item.specs_vi;
     const images = item.images;
     const i = Math.min(state.photo,Math.max(images.length-1,0));
+    const flood = item.line==='floodguard';
+    const coverNote = t('Hình ảnh và mô hình 3D minh họa thiết kế.', 'Images and the 3D model illustrate the concept.');
+    const careSummary = id => t(...summaryFor(id));
     const contentRows = [
       [t('Thông số và vật liệu','Specifications and materials'),specs || l('verify')],
-      [t('Hướng dẫn lắp đặt','Installation'),content('guide.installation') || t('Đang chờ hướng dẫn kỹ thuật được xác nhận.','Awaiting confirmed technical instructions.')],
-      [t('Thông tin an toàn','Safety information'),content('policy.safety') || t('Thiết kế FLOODGUARD dành cho xe đang đỗ. Các mức hiệu quả dự kiến đang chờ thử nghiệm.','FLOODGUARD is designed for parked vehicles. Performance is pending testing.')],
-      [t('Bảo hành','Warranty'),content('policy.warranty') || t('Bản nháp chính sách đang chờ phê duyệt.','Draft policy pending approval.')],
-      [t('Giao hàng','Delivery'),content('policy.shipping') || t('Thông tin giao hàng đang chờ xác nhận.','Delivery information is pending confirmation.')]
+      [t('Hướng dẫn sử dụng','Product guidance'),flood
+        ? (content('guide.installation') || t('Chỉ lắp cho xe đang đỗ khi an toàn. Đối chiếu kích cỡ và chờ hướng dẫn lắp đặt chính thức cho từng phiên bản.','Only fit the enclosure around a parked vehicle when safe. Check fit and await confirmed installation instructions for the variant.'))
+        : t('Đối chiếu phiên bản với mẫu xe. Kiểm tra phụ kiện không che phanh, đèn, tản nhiệt hoặc cổng sạc.','Match the variant to the vehicle model. Check that accessories do not cover brakes, lights, ventilation or the charging port.'),'/policies/safety'],
+      [t('Vệ sinh và bảo quản','Cleaning and storage'),t('Kiểm tra tình trạng sản phẩm trước khi cất giữ. Vệ sinh, làm khô và bảo quản theo hướng dẫn đã xác nhận cho từng phiên bản.','Check the product condition before storage. Clean, dry and store it according to the confirmed instructions for the variant.'),'/policies/safety'],
+      [t('Bảo hành','Warranty'),careSummary('warranty'),'/policies/warranty'],
+      [t('Đổi trả và hoàn tiền','Returns and refunds'),careSummary('returns'),'/policies/returns'],
+      [t('Giao nhận','Delivery'),careSummary('shipping'),'/policies/shipping']
     ];
     return '<section class="wrap content-section"><nav class="breadcrumbs" aria-label="'+e(t('Đường dẫn','Breadcrumb'))+'"><a href="/">'+e(l('home'))+'</a><span>/</span><a href="/products">'+e(l('products'))+'</a><span>/</span><span>'+e(item.title)+'</span></nav>'+
       '<div class="detail-grid"><div><div class="detail-photo">'+(images.length?image(images[i],item.title,'width="656" height="496"')+iconButton('expand',t('Phóng to ảnh','Enlarge image'),'zoom'):imagePending())+'</div>'+
-      (item.line==='floodguard'?'<div class="product-visual-actions"><button type="button" class="btn outline" data-action="model">'+icon('cube')+e(t('Xem mô hình 3D','View 3D model'))+'</button></div>':'')+
+      (flood?'<div id="product-3d" tabindex="-1" class="product-visual-actions care-anchor"><button type="button" class="btn outline" data-action="model">'+icon('cube')+e(t('Xem mô hình 3D','View 3D model'))+'</button></div><p class="concept-note muted">'+e(coverNote)+'</p>':'')+
       (images.length>1?'<div class="thumbnails">'+images.map((src,n)=>'<button type="button" aria-label="'+e(t('Ảnh ','Image ')+(n+1))+'" data-action="photo" data-index="'+n+'" aria-pressed="'+(i===n)+'">'+image(src,'')+'</button>').join('')+'</div>':'')+'</div>'+
       '<div class="detail-copy"><p class="eyebrow">'+e(item.line==='floodguard'?l('floodguard'):l('daily'))+'</p><h1>'+e(item.title)+'</h1><span class="pill">'+e(status(item))+'</span><p class="detail-price">'+e(item.price?money(item.price):l('pending'))+'</p><p class="lede">'+e(description)+'</p>'+
       '<p class="variant-label">'+e(t('Phiên bản','Variant'))+'</p><div class="variants">'+[item,...peers].map(x=>'<a href="'+productPath(x.sku)+'"'+(x.sku===item.sku?' aria-current="page"':'')+'>'+e(x.version)+'</a>').join('')+'</div>'+
@@ -128,9 +139,9 @@ export function storefront(ctx) {
       '<div class="detail-actions">'+(item.purchasable?button(l('add'),'add-cart','primary','data-sku="'+e(item.sku)+'"')+button(t('Thử mua hàng','Try checkout'),'buy','outline','data-sku="'+e(item.sku)+'"'):
       item.line==='floodguard'?link('/size-finder',t('Tìm kích cỡ cho xe','Find my size')):link('/support',t('Hỏi về sản phẩm','Ask about this product')))+
       iconButton('heart',l('wishlist'),'wishlist','data-sku="'+e(item.sku)+'" aria-pressed="'+state.wishlist.includes(item.sku)+'"')+
-      iconButton('comparison',l('compare'),'compare','data-sku="'+e(item.sku)+'" aria-pressed="'+state.comparison.includes(item.sku)+'"')+'</div></div></div>'+
-      '<div class="detail-more"><div><h2>'+e(t('Thông số sản phẩm','Product specifications'))+'</h2><dl class="definition"><div><dt>SKU</dt><dd>'+e(item.sku)+'</dd></div><div><dt>'+e(t('Giới hạn kích thước xe (D × R × C)','Vehicle fit limit (L × W × H)'))+'</dt><dd>'+e(dim(item))+'</dd></div><div><dt>'+e(t('Kích thước bao bên ngoài','Outer product dimensions'))+'</dt><dd>'+e(outer(item))+'</dd></div><div><dt>'+e(l('status'))+'</dt><dd>'+e(status(item))+'</dd></div></dl></div>'+
-      '<div class="stack">'+contentRows.map(([title,value])=>'<details><summary>'+e(title)+'</summary><p>'+htmlText(value)+'</p></details>').join('')+'<details><summary>FAQ</summary><p>'+e(t('Xem thông tin về đặt hàng, bảo hành và tình trạng kiểm chứng tại Trung tâm hỗ trợ.','See ordering, warranty, and validation questions in the Support Center.'))+'</p><a href="/support">'+e(l('support'))+'</a></details></div></div></section>'+
+      iconButton('comparison',l('compare'),'compare','data-sku="'+e(item.sku)+'" aria-pressed="'+state.comparison.includes(item.sku)+'"')+'</div>'+productSafety(item.line,t)+'</div></div>'+
+      '<div class="detail-more"><div><h2>'+e(t('Thông số sản phẩm','Product specifications'))+'</h2><dl class="definition"><div><dt>SKU</dt><dd>'+e(item.sku)+'</dd></div><div><dt>'+e(t('Giới hạn kích thước xe (D × R × C)','Vehicle fit limit (L × W × H)'))+'</dt><dd>'+e(dim(item))+'</dd></div><div><dt>'+e(t('Kích thước bao bên ngoài','Outer product dimensions'))+'</dt><dd>'+e(outer(item))+'</dd></div><div><dt>'+e(l('status'))+'</dt><dd>'+e(status(item))+'</dd></div></dl><p class="concept-note muted">'+e(t('Thông số trên trang thuộc danh mục mẫu. Giới hạn sử dụng chính thức đang chờ xác nhận.','The figures shown belong to the sample catalog. Official use limits remain pending.'))+'</p></div>'+
+      '<div class="stack">'+contentRows.map(([title,value,url])=>'<details><summary>'+e(title)+'</summary><p>'+htmlText(value)+'</p>'+(url?'<a href="'+url+'">'+e(t('Đọc nội dung đầy đủ','Read the full guidance'))+'</a>':'')+'</details>').join('')+'<details><summary>FAQ</summary><p>'+e(t('Xem thông tin về đặt hàng, bảo hành và tình trạng kiểm chứng tại Trung tâm hỗ trợ.','See ordering, warranty, and validation questions in the Support Center.'))+'</p><a href="/support#faq">'+e(l('support'))+'</a></details></div></div></section>'+
       (peers.length?'<section class="wrap section related"><div class="section-head"><h2>'+e(t('Phiên bản liên quan','Related variants'))+'</h2></div>'+gallery(peers)+'</section>':'');
   }
   function compare() {
@@ -152,7 +163,7 @@ export function storefront(ctx) {
   function technology() {
     const chosen = parts[state.part];
     return '<div class="tech-grid"><figure>'+image(photo,t('Ảnh thiết kế FLOODGUARD minh họa các nhóm cấu tạo','FLOODGUARD design reference'),'loading="lazy" width="656" height="496"')+
-      '<figcaption>'+e(t('Ảnh thiết kế FLOODGUARD','FLOODGUARD design image'))+'</figcaption></figure><div class="tech-panel"><div class="parts" aria-label="'+e(t('Bộ phận FLOODGUARD','FLOODGUARD components'))+'">'+
+      '<figcaption>'+e(t('Ảnh minh họa thiết kế FLOODGUARD','FLOODGUARD concept design image'))+'</figcaption></figure><div class="tech-panel"><div class="parts" aria-label="'+e(t('Bộ phận FLOODGUARD','FLOODGUARD components'))+'">'+
       parts.map((part,i)=>button(t(part[0],part[1]),'part','outline','data-index="'+i+'" aria-pressed="'+(i===state.part)+'"')).join('')+'</div><div class="part-description" aria-live="polite"><strong>'+e(t(chosen[0],chosen[1]))+'</strong><p>'+e(t(chosen[2],chosen[3]))+'</p></div></div></div>';
   }
   function how() {
@@ -210,42 +221,6 @@ export function storefront(ctx) {
       '<aside class="weather-status">'+icon('cloud')+'<div><strong>'+e(t('Thời tiết Đà Nẵng','Da Nang weather'))+'</strong><p>'+e(t('Dữ liệu thời tiết hiện chưa khả dụng.','Weather data is currently unavailable.'))+'</p></div></aside></div>'+
       (records.length?'<div class="articles">'+records.map(row=>'<article class="surface"><p class="eyebrow">'+e(t(row[1],row[2]))+'</p><h2>'+e(t(row[3],row[4]))+'</h2><p>'+htmlText(t(row[5],row[6]))+'</p></article>').join('')+'</div>':empty(t('Không có bài phù hợp','No matching articles'),t('Thử từ khóa hoặc chủ đề khác.','Try a different keyword or topic.')))+'</section>';
   }
-  function support() {
-    const extraFaq = state.content.filter(row=>row.key.startsWith('faq.')&&row.key.endsWith('.title')).map(row=>[content(row.key),content(row.key.replace(/title$/,'body'))]);
-    const faqs = [
-      [t('ARK đã mở bán chưa?','Is ARK taking orders?'),t('Giá và tồn kho trên bản demo dùng để minh họa thao tác mua sắm.','Prices and stock on this demo illustrate the shopping experience.')],
-      [t('FLOODGUARD đã được thử nghiệm chưa?','Has FLOODGUARD been tested?'),t('Xem trạng thái cập nhật cho từng hạng mục trên trang Cấu tạo.','See the status for each test on the design and validation page.')],
-      [t('Tôi tìm kích cỡ bằng cách nào?','How do I find the right size?'),t('Nhập kích thước xe vào công cụ Tìm kích cỡ để thử đối chiếu với số đo mẫu.','Enter vehicle dimensions to try the finder with sample fit limits.')],
-      ...extraFaq
-    ];
-    const user = state.user;
-    const ticket = state.tracked;
-    return heading('ARK',t('Trung tâm hỗ trợ','Support center'),t('Thử gửi yêu cầu và theo dõi phản hồi bằng thông tin mẫu.','Try submitting a request and tracking a reply with sample information.'))+
-      '<section class="wrap content-section two-col"><div class="surface"><h2>'+e(t('Gửi yêu cầu hỗ trợ','Contact support'))+'</h2>'+form('ticket',
-      select('kind',t('Loại yêu cầu','Request type'),options(supportKinds))+field('name',l('name'),{value:user?.name,min:2,max:90,autocomplete:'name'})+
-      field('email',l('email'),{type:'email',value:user?.email,autocomplete:'email'})+(user?field('orderId',t('Mã đơn hàng (nếu có)','Order ID (optional)'),{value:new URLSearchParams(location.search).get('order') || '',required:false,min:32,max:32}):'')+field('subject',t('Tiêu đề','Subject'),{min:3,max:160})+
-      textarea('body',l('message')),l('submit'))+(state.ticketId?'<div class="notice"><strong>'+e(t('Đã lưu yêu cầu mẫu','Demo request saved'))+'</strong><p>'+e(t('Mã theo dõi: ','Tracking ID: '))+'<code>'+e(state.ticketId)+'</code></p></div>':'')+'</div>'+
-      '<div class="stack"><div class="surface"><h2>'+e(t('Theo dõi yêu cầu','Track a request'))+'</h2>'+form('track-ticket',field('id',t('Mã theo dõi','Tracking ID'),{min:32,max:32,value:state.ticketId})+field('email',l('email'),{type:'email',value:user?.email}),t('Tra cứu','Track'))+
-      (ticket?'<div class="notice"><strong>'+e(ticket.subject)+'</strong><p>'+e(ctx.ticketStatus(ticket.status))+'</p>'+(ticket.reply?'<p>'+htmlText(ticket.reply)+'</p>':'')+'</div>':'')+'</div>'+
-      '<div><h2>FAQ</h2>'+faqs.map(([question,answer])=>'<details><summary>'+e(question)+'</summary><p>'+htmlText(answer)+'</p></details>').join('')+'</div>'+link('/policies#safety',t('Thông tin an toàn','Product safety'),'outline')+'</div></section>';
-  }
-  function partners() {
-    return heading('ARK B2B',t('Hợp tác cùng ARK','Partner with ARK'),t('Thử biểu mẫu báo giá và hợp tác bằng thông tin mẫu.','Try the quotation and partnership form with sample information.'))+
-      '<section class="wrap content-section two-col"><div><h2>'+e(t('Ai có thể hợp tác?','Who can partner?'))+'</h2><div class="partner-list">'+[
-        t('Cửa hàng xe máy','Motorcycle stores'),t('Nhà bán lẻ phụ kiện','Accessory retailers'),t('Trường học và bệnh viện','Schools and hospitals'),
-        t('Đơn vị quản lý bãi đỗ xe','Parking facilities'),t('Tổ chức và doanh nghiệp','Organizations and businesses')
-      ].map(name=>'<div>'+icon('check')+e(name)+'</div>').join('')+'</div></div><div class="surface"><h2>'+e(t('Gửi nhu cầu hợp tác','Submit a partnership inquiry'))+'</h2>'+
-      form('inquiry',select('kind',t('Nhu cầu','Inquiry type'),options(inquiryKinds))+field('organization',t('Tên tổ chức','Organization'),{min:2,max:120})+
-      '<div class="form-grid">'+field('name',l('name'),{min:2,max:90})+field('phone',l('phone'),{type:'tel',min:8,max:22})+'</div>'+field('email',l('email'),{type:'email'})+textarea('body',l('message')),l('submit'))+
-      (state.inquiryId?'<div class="notice">'+e(t('Đã lưu yêu cầu mẫu hợp tác mẫu. Mã tham chiếu: ','Demo inquiry saved. Reference ID: '))+'<code>'+e(state.inquiryId)+'</code></div>':'')+'</div></section>';
-  }
-  function policies() {
-    return heading('ARK',l('policies'),t('Thông tin thương mại và an toàn sản phẩm.','Commerce and product safety information.'))+
-      '<section class="wrap content-section policy-list">'+policyNames.map(([key,vi,en])=>{
-        const body = content('policy.'+key);
-        return '<article class="surface" id="'+key+'"><h2>'+e(t(vi,en))+'</h2>'+(body?'<p>'+htmlText(body)+'</p>':'<span class="pill">'+e(t('Bản nháp','Draft'))+'</span><p>'+e(t('Đang chờ chính sách chính thức của ARK.','Awaiting an official ARK policy.'))+'</p>')+'</article>';
-      }).join('')+'</section>';
-  }
   const notFound = () => heading('ARK',t('Không tìm thấy trang','Page not found'))+'<div class="wrap content-section">'+link('/',l('home'))+'</div>';
-  return { heading, empty, gallery, productMedia, home, shop, detail, compare, wishlist, how, finder, about, knowledge, support, partners, policies, notFound, matches };
+  return { heading, empty, gallery, productMedia, home, shop, detail, compare, wishlist, how, finder, about, knowledge, notFound, matches };
 }

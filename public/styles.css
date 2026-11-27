@@ -415,3 +415,99 @@ code {overflow-wrap:anywhere;word-break:break-word}
   #overlay.overlay-model h2 {font-size:1.2rem}
   .model-stage {height:clamp(16rem,44dvh,24rem)}
 }
+
+/* Customer support and policies */
+.footer-utils {display:flex;flex-wrap:wrap;gap:.85rem}
+.footer-utils a:hover,.care-link:hover {text-decoration:underline}
+.care-page {padding-top:clamp(1.4rem,3.5vw,2.8rem)}
+.care-page [id],.care-anchor {scroll-margin-top:115px}
+.care-page>.care-notice {margin:0 0 1.25rem}
+.care-notice {background:#edf5ed;border-left-color:#598263}
+.care-icon {display:grid;place-items:center;width:43px;height:43px;flex:none;background:#e7f2e9;color:var(--forest);border-radius:10px}
+.care-icon svg {width:21px;height:21px}
+.policy-controls {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(11rem,1fr) auto;align-items:end;gap:1rem;margin-bottom:1.4rem}
+.policy-search {position:relative;display:block}
+.policy-search input {padding-left:2.45rem;font-weight:400}
+.policy-search svg {position:absolute;top:12px;left:.72rem;width:19px;height:19px;pointer-events:none;color:var(--forest)}
+.policy-count {align-self:end;padding:.64rem 0;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.policy-layout {display:grid;grid-template-columns:minmax(13rem,1fr) minmax(0,3.4fr);align-items:start;gap:1.3rem}
+.policy-toc {padding:1.2rem;background:#f8faf7}
+.policy-toc nav {display:grid;gap:.72rem}
+.policy-toc h2 {font-size:1.15rem;letter-spacing:-.01em;margin:0 0 .28rem}
+.policy-toc nav a {font-size:.88rem;line-height:1.4}
+.policy-toc nav a:hover,.safety-notice a:hover {text-decoration:underline}
+.policy-toc>.btn {margin-top:1rem}
+.policy-card-grid,.care-card-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;min-width:0}
+.policy-card {position:relative;display:grid;align-content:start;gap:.7rem;padding:1.25rem}
+.policy-card>#refund {position:absolute;inset-block-start:0}
+.policy-card h2,.policy-card h2:not(:first-child) {font-size:1.2rem;margin:0;line-height:1.2}
+.policy-card>p {font-size:.95rem;color:var(--muted)}
+.policy-card details {padding:.55rem .65rem;font-size:.9rem}
+.policy-card .care-link {justify-self:start}
+.policy-meta {display:flex;align-items:center;flex-wrap:wrap;gap:.42rem .65rem;font-size:.82rem;color:var(--muted)}
+.policy-meta .pill {font-size:.75rem}
+.policy-article {padding:clamp(1.2rem,3.3vw,2.65rem)}
+.policy-article>section {margin-top:1.55rem}
+.policy-article>section p {max-width:72ch}
+.policy-article h2,.care-faq h2 {font-size:clamp(1.27rem,2.2vw,1.8rem);line-height:1.2}
+.care-link {display:inline-block;font-size:.91rem;font-weight:700}
+.care-actions {margin-top:1rem}
+.care-faq {margin-top:1.5rem}
+.care-faq h2 {margin-bottom:1rem}
+.care-card-grid {grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1.45rem}
+.care-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:.6rem;padding:1.05rem}
+.care-card:hover {background:#f6faf6;border-color:#a3b9a6}
+.care-card strong {display:block;color:var(--forest);font-size:.99rem;line-height:1.35}
+.care-card p {margin-top:.28rem;font-size:.86rem;line-height:1.45;color:var(--muted)}
+.care-card .care-icon {width:34px;height:34px}
+.care-card .care-icon svg {width:18px;height:18px}
+.care-workspace,.care-lower,.checkout-layout {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:1.2rem}
+.care-lower {margin-top:1.2rem}
+.care-workspace .surface h2,.care-lower .surface h2,.care-request h2 {font-size:clamp(1.28rem,2.8vw,1.75rem);line-height:1.22}
+.care-page .surface>form {margin-top:.9rem}
+.consent {display:grid;justify-items:start;gap:.3rem;padding:.8rem .85rem;background:#f2f6ef;border:1px solid var(--border);border-radius:8px}
+.consent a,.checkout-policy a,.policy-history a,.safety-notice a {font-weight:650;text-decoration:underline;text-underline-offset:.2em;font-size:.89rem}
+.care-result {background:var(--tint);border-radius:9px;padding:.85rem;margin-top:.85rem;overflow-wrap:anywhere}
+.care-result h3 {font-size:1.13rem;line-height:1.25}
+.care-result dl,.care-result p,.care-result .care-link {margin-top:.55rem}
+.care-result .definition dd {text-align:right}
+.care-result .definition div {gap:1rem}
+.safety-notice {display:flex;align-items:flex-start;gap:.65rem;background:#f6f2e7;border-left-color:#927242}
+.safety-notice svg {width:21px;height:21px;flex:none;color:#664d28}
+.safety-notice a {display:inline-block;margin-top:.35rem}
+.concept-note {margin-top:.65rem;font-size:.88rem}
+.checkout-review-head {display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.65rem}
+.checkout-layout {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.checkout-items,.checkout-policy ul,.policy-history {padding:0;list-style:none}
+.checkout-items {margin:.6rem 0 1.05rem}
+.checkout-items li {display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.75rem 0;border-block-start:1px solid var(--border)}
+.checkout-items li span {display:block;color:var(--muted);font-size:.87rem}
+.checkout-items li>strong {flex:none}
+.checkout-policy {background:#f4f8f3;border:1px solid var(--border);border-radius:10px;padding:1rem}
+.checkout-policy h3 {font-size:1.08rem}
+.checkout-policy ul {display:flex;flex-wrap:wrap;gap:.35rem .85rem;margin:.6rem 0 1rem}
+.admin-policy-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-top:.85rem}
+.admin-policy-list h2 {font-size:1.15rem;line-height:1.22}
+.policy-history li {border-top:1px solid var(--border);padding:.7rem 0}
+.policy-history li .inline-cta {margin-top:.4rem}
+
+@media(max-width:1060px) {
+  .care-card-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px) {
+  .policy-layout,.care-workspace,.care-lower,.checkout-layout {grid-template-columns:minmax(0,1fr)}
+  .policy-toc nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .policy-toc nav h2 {grid-column:1/-1}
+  .policy-controls {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+  .policy-count {grid-column:1/-1;padding:0}
+  .care-page [id],.care-anchor {scroll-margin-top:95px}
+}
+@media(max-width:480px) {
+  .policy-controls,.policy-card-grid,.care-card-grid,.admin-policy-list {grid-template-columns:minmax(0,1fr)}
+  .care-card-grid {gap:.6rem}
+  .care-card {padding:.75rem}
+  .care-card p {margin-top:.16rem}
+  .footer-bottom {flex-wrap:wrap}
+  .care-result .definition div {align-items:start;flex-direction:column;gap:.2rem}
+  .care-result .definition dd {text-align:left}
+}

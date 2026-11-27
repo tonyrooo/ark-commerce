@@ -1,10 +1,17 @@
 export const vehicleSizes = ['S', 'M', 'L'];
 export const shippingFee = 25000;
 
+export const supportExamples = {
+  order: 'a3000000000000000000000000000003',
+  deliveredOrder: 'a4000000000000000000000000000004',
+  ticket: 'a6000000000000000000000000000006',
+  email: 'customer@example.test'
+};
+
 const customerId = 'a1000000000000000000000000000001';
 const adminId = 'a2000000000000000000000000000002';
 const customer = {
-  id: customerId, name: 'Khách ARK Demo', email: 'customer@example.test', phone: '0900000000',
+  id: customerId, name: 'Khách ARK Demo', email: supportExamples.email, phone: '0900000000',
   role: 'customer', created_at: '2026-11-18 08:00:00'
 };
 const admin = {
@@ -54,15 +61,15 @@ export const initialDemo = {
   profiles:{customer,admin},
   products,
   orders:[
-    sampleOrder('a3000000000000000000000000000003',products[1],'pending','awaiting_collection','2026-11-24 07:15:00'),
-    sampleOrder('a4000000000000000000000000000004',products[0],'delivered','collected','2026-11-20 09:30:00')
+    sampleOrder(supportExamples.order,products[1],'pending','awaiting_collection','2026-11-24 07:15:00'),
+    {...sampleOrder(supportExamples.deliveredOrder,products[0],'delivered','collected','2026-11-20 09:30:00'),delivered_at:'2026-11-21T03:30:00Z'}
   ],
   addresses:{
     customer:[{id:'a5000000000000000000000000000005',label:'Địa chỉ mẫu',address}],
     admin:[]
   },
   tickets:[{
-    id:'a6000000000000000000000000000006',user_id:customerId,order_id:null,name:customer.name,email:customer.email,
+    id:supportExamples.ticket,user_id:customerId,order_id:null,name:customer.name,email:customer.email,
     kind:'general',subject:'Hỏi về kích cỡ FLOODGUARD',body:'Đây là yêu cầu hỗ trợ minh họa.',
     status:'in-progress',reply:'Bạn có thể thử công cụ Tìm kích cỡ với dữ liệu mẫu.',created_at:'2026-11-25 08:15:00'
   }],

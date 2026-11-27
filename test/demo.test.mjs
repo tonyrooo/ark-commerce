@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createDemoApi } from '../public/mock-api.mjs';
+import { supportExamples } from '../public/mock-data.mjs';
+import { policies, policyMeta } from '../public/policy-data.mjs';
 
 test('sample catalog and size finder use only illustrative data', async ()=>{
   const api = createDemoApi();
@@ -23,6 +25,9 @@ test('sample checkout uses the demo cart, reports the discount, and updates loca
   await assert.rejects(api('cart',{sku:'FG-M',delta:9},'PATCH'),/low-stock/);
   const payload = {requestId:'demo-order-01',expectedTotal:review.total,coupon:'ARKDEMO',
     name:'Sample customer',email:'demo@example.test',address:'Sample address',phone:'0900000000'};
+  await assert.rejects(api('orders',payload),/terms-required/);
+  assert.deepEqual(await api('cart'),cart);
+  payload.purchaseTerms = true;
   const order = await api('orders',payload);
   assert.equal(order.payment,'awaiting_collection');
   assert.equal(order.items[0].sku,'FG-S');
@@ -60,4 +65,41 @@ test('support and partnership forms create local sample records', async ()=>{
   assert.ok((await api('admin/inquiries')).some(row=>row.id===inquiry.id));
   await api('admin/tickets/'+ticket.id,{status:'closed',reply:'Demo reply'},'PATCH');
   assert.equal((await api('tickets/track',{id:ticket.id,email:sample.email})).reply,'Demo reply');
+});
+
+test('guest lookup exposes only matching demo order data', async ()=>{
+  const api = createDemoApi();
+  const data = {id:supportExamples.deliveredOrder.slice(0,8),email:supportExamples.email};
+  const lookup = await api('orders/track',data);
+  assert.equal(lookup.id,supportExamples.deliveredOrder);
+  assert.equal(lookup.status,'delivered');
+  assert.ok(lookup.deliveredAt);
+  assert.deepEqual(Object.keys(lookup).sort(),['deliveredAt','id','items','status']);
+  await assert.rejects(api('orders/track',{...data,email:'unknown@example.test'}),/lookup-missing/);
+  await assert.rejects(api('orders/'+lookup.id),/login-required/);
+});
+
+test('policy revisions preserve old sessions and require review for simulated publication', async ()=>{
+  const memory = new Map();
+  const storage = {getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value)};
+  await createDemoApi(storage)('auth/demo',{role:'admin'});
+  const api = createDemoApi(storage);
+  assert.equal((await api('admin/policies')).length,policies.length);
+  const [baseline] = await api('admin/policies/warranty');
+  const update = {...baseline,baseRevision:0,titleVi:'Chính sách bảo hành mẫu',version:'1.1'};
+  const route = 'admin/policies/warranty';
+  await assert.rejects(api(route,{...update,status:'published',effectiveDate:'2027-01-01',approved:true},'PATCH'),/policy-workflow/);
+  const review = await api(route,{...update,status:'review'},'PATCH');
+  assert.equal(review.rev,1);
+  await assert.rejects(api(route,{...update,status:'draft'},'PATCH'),/policy-stale/);
+  const release = {...review,baseRevision:review.rev,status:'published',effectiveDate:'2027-01-01',approved:true};
+  await assert.rejects(api(route,{...release,bodyEn:review.bodyEn+' Changed after review.'},'PATCH'),/policy-review-changed/);
+  await assert.rejects(api(route,{...release,approved:false},'PATCH'),/policy-workflow/);
+  const published = await api(route,release,'PATCH');
+  assert.equal(published.status,'published');
+  assert.equal(policyMeta('/policies/warranty').title,baseline.titleVi+' | ARK');
+  assert.equal((await createDemoApi(storage)(route)).length,3);
+  const newRecord = await api('admin/policies',{...update,id:'test-policy',status:'draft'});
+  assert.equal(newRecord.status,'draft');
+  await assert.rejects(createDemoApi()(route),/login-required/);
 });
